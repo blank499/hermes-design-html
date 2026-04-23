@@ -1,331 +1,256 @@
 /**
- * ELARA VOSS — Designer Portfolio
- * Main JavaScript
- * Features: Custom cursor, 3D tilt, scroll parallax, reveal animations
+ * 林雅琪 — Awwwards 提名设计师作品集
+ * 主 JavaScript
+ * 功能: 自定义光标、3D 倾斜效果、滚动视差、显示动画
  */
 
 (function () {
   'use strict';
 
-  // ==========================================
-  // Custom Cursor
-  // ==========================================
+  // ============================
+  // 预加载
+  // ============================
+  const preloader = document.getElementById('preloader');
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      preloader.classList.add('hidden');
+    }, 1500);
+  });
+
+  // ============================
+  // 自定义光标
+  // ============================
   const cursor = document.getElementById('cursor');
-  const cursorFollower = document.getElementById('cursor-follower');
-  const hoverTargets = document.querySelectorAll('.hover-target, a, button, .form-input, .work-image-wrapper');
+  const follower = document.getElementById('cursor-follower');
+  const hoverTargets = document.querySelectorAll('.hover-target');
 
   let mouseX = 0, mouseY = 0;
   let cursorX = 0, cursorY = 0;
   let followerX = 0, followerY = 0;
-  let isCursorActive = false;
 
-  // Only use custom cursor on non-touch devices
-  const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-
-  if (!isTouchDevice && cursor && cursorFollower) {
-    document.addEventListener('mousemove', function (e) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    });
-
-    // Smooth cursor animation
-    function animateCursor() {
-      // Main cursor — fast response
-      cursorX += (mouseX - cursorX) * 0.2;
-      cursorY += (mouseY - cursorY) * 0.2;
-      cursor.style.left = cursorX + 'px';
-      cursor.style.top = cursorY + 'px';
-
-      // Follower — slower, smoother
-      followerX += (mouseX - followerX) * 0.08;
-      followerY += (mouseY - followerY) * 0.08;
-      cursorFollower.style.left = followerX + 'px';
-      cursorFollower.style.top = followerY + 'px';
-
-      requestAnimationFrame(animateCursor);
-    }
-    animateCursor();
-
-    // Hover effects on interactive elements
-    hoverTargets.forEach(function (target) {
-      target.addEventListener('mouseenter', function () {
-        cursor.classList.add('active');
-        cursorFollower.classList.add('active');
-        isCursorActive = true;
-      });
-
-      target.addEventListener('mouseleave', function () {
-        cursor.classList.remove('active');
-        cursorFollower.classList.remove('active');
-        isCursorActive = false;
-      });
-    });
-  }
-
-  // ==========================================
-  // Preloader
-  // ==========================================
-  window.addEventListener('load', function () {
-    const preloader = document.getElementById('preloader');
-    setTimeout(function () {
-      if (preloader) {
-        preloader.classList.add('loaded');
-      }
-    }, 2000);
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
   });
 
-  // ==========================================
-  // Navigation
-  // ==========================================
+  // 光标动画
+  function animateCursor() {
+    // 主光标 - 快速跟随
+    cursorX += (mouseX - cursorX) * 0.2;
+    cursorY += (mouseY - cursorY) * 0.2;
+    cursor.style.left = cursorX + 'px';
+    cursor.style.top = cursorY + 'px';
+
+    // 跟随光标 - 慢速跟随
+    followerX += (mouseX - followerX) * 0.08;
+    followerY += (mouseY - followerY) * 0.08;
+    follower.style.left = followerX + 'px';
+    follower.style.top = followerY + 'px';
+
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  // 悬停效果
+  hoverTargets.forEach(target => {
+    target.addEventListener('mouseenter', () => {
+      cursor.classList.add('hover');
+      follower.classList.add('hover');
+    });
+    target.addEventListener('mouseleave', () => {
+      cursor.classList.remove('hover');
+      follower.classList.remove('hover');
+    });
+  });
+
+  // ============================
+  // 导航栏滚动效果
+  // ============================
   const nav = document.getElementById('nav');
-  const navToggle = document.getElementById('nav-toggle');
-  const mobileMenu = document.getElementById('mobile-menu');
-  const mobileLinks = document.querySelectorAll('.mobile-link');
 
-  // Scroll-based nav styling
-  let lastScrollY = 0;
-  window.addEventListener('scroll', function () {
-    const scrollY = window.scrollY;
-
-    if (scrollY > 50) {
+  function handleNavScroll() {
+    if (window.scrollY > 100) {
       nav.classList.add('scrolled');
     } else {
       nav.classList.remove('scrolled');
     }
-
-    lastScrollY = scrollY;
-  }, { passive: true });
-
-  // Mobile menu toggle
-  if (navToggle && mobileMenu) {
-    navToggle.addEventListener('click', function () {
-      navToggle.classList.toggle('active');
-      mobileMenu.classList.toggle('active');
-      document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
-    });
-
-    // Close mobile menu on link click
-    mobileLinks.forEach(function (link) {
-      link.addEventListener('click', function () {
-        navToggle.classList.remove('active');
-        mobileMenu.classList.remove('active');
-        document.body.style.overflow = '';
-      });
-    });
   }
 
-  // ==========================================
-  // 3D Tilt Effect on Portfolio Images
-  // ==========================================
+  window.addEventListener('scroll', handleNavScroll, { passive: true });
+
+  // ============================
+  // 移动端菜单
+  // ============================
+  const navToggle = document.getElementById('nav-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const mobileLinks = document.querySelectorAll('.mobile-link');
+
+  navToggle.addEventListener('click', () => {
+    navToggle.classList.toggle('active');
+    mobileMenu.classList.toggle('active');
+    document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+  });
+
+  mobileLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      navToggle.classList.remove('active');
+      mobileMenu.classList.remove('active');
+      document.body.style.overflow = '';
+    });
+  });
+
+  // ============================
+  // 3D 倾斜效果
+  // ============================
   const tiltElements = document.querySelectorAll('[data-tilt]');
 
-  if (!isTouchDevice) {
-    tiltElements.forEach(function (el) {
-      el.addEventListener('mousemove', function (e) {
-        const rect = el.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
+  tiltElements.forEach(el => {
+    el.addEventListener('mousemove', (e) => {
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
 
-        const rotateX = ((y - centerY) / centerY) * -8;
-        const rotateY = ((x - centerX) / centerX) * 8;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
 
-        const image = el.querySelector('.work-image');
-        if (image) {
-          image.style.transform = 'perspective(1000px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) scale(1.05)';
-        }
-      });
+      const rotateX = ((y - centerY) / centerY) * -8;
+      const rotateY = ((x - centerX) / centerX) * 8;
 
-      el.addEventListener('mouseleave', function () {
-        const image = el.querySelector('.work-image');
-        if (image) {
-          image.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
-        }
-      });
+      el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
     });
-  }
 
-  // ==========================================
-  // Scroll Parallax
-  // ==========================================
+    el.addEventListener('mouseleave', () => {
+      el.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+      el.style.transition = 'transform 0.5s ease';
+    });
+
+    el.addEventListener('mouseenter', () => {
+      el.style.transition = 'none';
+    });
+  });
+
+  // ============================
+  // 滚动视差
+  // ============================
   const parallaxElements = document.querySelectorAll('.parallax-text');
 
-  function updateParallax() {
+  function handleParallax() {
     const scrollY = window.scrollY;
-    const windowHeight = window.innerHeight;
 
-    parallaxElements.forEach(function (el) {
-      const speed = parseFloat(el.getAttribute('data-speed')) || 0.1;
-      const rect = el.getBoundingClientRect();
-      const elementTop = rect.top + scrollY;
-
-      // Only apply parallax when element is near viewport
-      if (rect.top < windowHeight && rect.bottom > 0) {
-        const offset = (scrollY - elementTop) * speed;
-        el.style.transform = 'translateY(' + offset + 'px)';
-      }
+    parallaxElements.forEach(el => {
+      const speed = parseFloat(el.dataset.speed) || 0.2;
+      const yPos = scrollY * speed;
+      el.style.transform = `translateY(${yPos}px)`;
     });
   }
 
-  window.addEventListener('scroll', updateParallax, { passive: true });
-  updateParallax();
+  window.addEventListener('scroll', handleParallax, { passive: true });
 
-  // ==========================================
-  // Scroll Reveal Animations
-  // ==========================================
+  // ============================
+  // 滚动显示动画
+  // ============================
   const revealElements = document.querySelectorAll('.reveal-text');
 
-  const revealObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
-        // Optionally unobserve after revealing
-        // revealObserver.unobserve(entry.target);
+        revealObserver.unobserve(entry.target);
       }
     });
   }, {
-    threshold: 0.1,
+    threshold: 0.15,
     rootMargin: '0px 0px -50px 0px'
   });
 
-  revealElements.forEach(function (el) {
-    revealObserver.observe(el);
-  });
+  revealElements.forEach(el => revealObserver.observe(el));
 
-  // ==========================================
-  // Smooth Scroll for Anchor Links
-  // ==========================================
-  document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+  // ============================
+  // 数字递增动画
+  // ============================
+  const statNumbers = document.querySelectorAll('.stat-number');
+
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.textContent);
+        const suffix = el.textContent.replace(/[0-9]/g, '');
+        let current = 0;
+        const increment = target / 40;
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= target) {
+            el.textContent = target + suffix;
+            clearInterval(timer);
+          } else {
+            el.textContent = Math.floor(current) + suffix;
+          }
+        }, 30);
+        countObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  statNumbers.forEach(el => countObserver.observe(el));
+
+  // ============================
+  // 平滑滚动锚点
+  // ============================
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
       e.preventDefault();
-      const targetId = this.getAttribute('href');
-      const targetEl = document.querySelector(targetId);
-
-      if (targetEl) {
-        const navHeight = nav.offsetHeight;
-        const targetPosition = targetEl.getBoundingClientRect().top + window.scrollY - navHeight;
-
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        const offsetTop = target.offsetTop - 80;
         window.scrollTo({
-          top: targetPosition,
+          top: offsetTop,
           behavior: 'smooth'
         });
       }
     });
   });
 
-  // ==========================================
-  // Contact Form Handling
-  // ==========================================
+  // ============================
+  // 联系表单
+  // ============================
   const contactForm = document.getElementById('contact-form');
 
   if (contactForm) {
-    contactForm.addEventListener('submit', function (e) {
+    contactForm.addEventListener('submit', function(e) {
       e.preventDefault();
 
-      const formData = new FormData(this);
-      const data = {};
-      formData.forEach(function (value, key) {
-        data[key] = value;
-      });
+      const btn = this.querySelector('.btn-submit span:first-child');
+      const originalText = btn.textContent;
 
-      // Simulate form submission
-      const submitBtn = this.querySelector('.btn-submit');
-      const originalText = submitBtn.innerHTML;
-      submitBtn.innerHTML = '<span>Sending...</span>';
-      submitBtn.disabled = true;
+      btn.textContent = '发送中...';
 
-      setTimeout(function () {
-        submitBtn.innerHTML = '<span>Message Sent!</span><span>&#10003;</span>';
-        submitBtn.style.background = '#16a34a';
+      setTimeout(() => {
+        btn.textContent = '已发送！';
+        this.reset();
 
-        setTimeout(function () {
-          submitBtn.innerHTML = originalText;
-          submitBtn.style.background = '';
-          submitBtn.disabled = false;
-          contactForm.reset();
-        }, 2500);
-      }, 1500);
+        setTimeout(() => {
+          btn.textContent = originalText;
+        }, 2000);
+      }, 1000);
     });
   }
 
-  // ==========================================
-  // Active Navigation Link Highlighting
-  // ==========================================
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-link');
+  // ============================
+  // 跑马灯悬停暂停
+  // ============================
+  const marqueeSections = document.querySelectorAll('.marquee-section, .clients-marquee');
 
-  function highlightNav() {
-    const scrollY = window.scrollY + 200;
-
-    sections.forEach(function (section) {
-      const sectionTop = section.offsetTop;
-      const sectionHeight = section.offsetHeight;
-      const sectionId = section.getAttribute('id');
-
-      if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
-        navLinks.forEach(function (link) {
-          link.style.color = '';
-          if (link.getAttribute('href') === '#' + sectionId) {
-            link.style.color = 'var(--color-accent)';
-          }
-        });
-      }
+  marqueeSections.forEach(section => {
+    section.addEventListener('mouseenter', () => {
+      const track = section.querySelector('.marquee-track, .clients-track');
+      if (track) track.style.animationPlayState = 'paused';
     });
-  }
-
-  window.addEventListener('scroll', highlightNav, { passive: true });
-
-  // ==========================================
-  // Stat Counter Animation
-  // ==========================================
-  const statNumbers = document.querySelectorAll('.stat-number');
-
-  const statObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        const el = entry.target;
-        const target = parseInt(el.textContent);
-        const suffix = el.textContent.replace(/[0-9]/g, '');
-        let current = 0;
-        const increment = Math.ceil(target / 40);
-        const timer = setInterval(function () {
-          current += increment;
-          if (current >= target) {
-            current = target;
-            clearInterval(timer);
-          }
-          el.textContent = current + suffix;
-        }, 30);
-
-        statObserver.unobserve(el);
-      }
+    section.addEventListener('mouseleave', () => {
+      const track = section.querySelector('.marquee-track, .clients-track');
+      if (track) track.style.animationPlayState = 'running';
     });
-  }, { threshold: 0.5 });
-
-  statNumbers.forEach(function (el) {
-    statObserver.observe(el);
   });
-
-  // ==========================================
-  // Performance: Throttle scroll events
-  // ==========================================
-  let ticking = false;
-
-  function onScroll() {
-    if (!ticking) {
-      requestAnimationFrame(function () {
-        // All scroll-based animations handled by individual listeners
-        ticking = false;
-      });
-      ticking = true;
-    }
-  }
-
-  // ==========================================
-  // Initialize
-  // ==========================================
-  console.log('%c ELARA VOSS ', 'background: #FF6B00; color: #0a0a0a; font-size: 16px; font-weight: bold; padding: 4px 8px;');
-  console.log('%c Crafted with obsessive attention to detail. ', 'color: #737373; font-size: 12px;');
 
 })();
